@@ -156,7 +156,9 @@ def push(text: str) -> requests.Response:
     if not to:
         raise SystemExit("LINE_USER_ID が設定されていません(.env を確認)")
     if not token:
-        raise SystemExit("LINE_CHANNEL_ACCESS_TOKEN が設定されていません(.env を確認)")
+        # クラウド環境では、ネットワークのプロキシが Authorization ヘッダーに本物のトークンを差し込む。
+        # ローカルで .env が無い場合は、ここで送ると 401 になる。
+        token = "proxy-injected"
     return requests.post(
         ENDPOINT,
         headers={"Authorization": f"Bearer {token}", "Content-Type": "application/json",
