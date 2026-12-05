@@ -177,6 +177,9 @@ def main() -> int:
     day = dt.date.fromisoformat(args.date) if args.date else dt.datetime.now(TZ).date()
     slot, scenes, plan_reason = plan_for(day)
     rows = read_rows()
+    if not args.dry_run and any(r.get("sent_date") == day.isoformat() for r in rows):
+        print(f"[SKIP] {day.isoformat()} は送信済みです。二重送信しません。")
+        return 0
     row, pick_reason = pick(rows, slot, scenes)
     head = f"{day.isoformat()}({'月火水木金土日'[day.weekday()]}) slot={slot} 優先={'/'.join(scenes)} [{plan_reason}]"
 
